@@ -93,7 +93,7 @@
 .swatch[data-role="proof"] {
   border-style: dashed;
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .node[data-role="computed"],

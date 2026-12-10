@@ -109,7 +109,7 @@ ul.laneLabels.laneLabels li > span {
 .laneBar[data-kind="secret"] {
   border: 1px solid var(--accent);
   background: color-mix(in srgb, var(--color-accent) 22%, var(--site-bg, var(--color-bg)));
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .laneBar[data-kind="copy"] {
@@ -224,7 +224,7 @@ li:not([data-live]) > .sessionKey {
 }
 
 li[data-live] > .sessionState {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 table.outcomes.outcomes {

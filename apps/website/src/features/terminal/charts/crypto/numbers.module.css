@@ -76,7 +76,7 @@ table.ledger.ledger {
 }
 
 .ledger.ledger td[data-tone="accent"] {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .ledger sup,
@@ -117,7 +117,7 @@ ul.legend.legend li::before {
 }
 
 ul.legend.legend li[data-tone="accent"] {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 ul.legend.legend li[data-tone="accent"]::before {
