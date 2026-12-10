@@ -62,7 +62,7 @@ p.same {
   justify-content: center;
   gap: 6px;
   margin: 0;
-  color: var(--accent);
+  color: var(--accent-text);
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   text-align: center;
@@ -101,7 +101,7 @@ p.same {
 
 .verdict {
   margin-top: 6px;
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: var(--text-xs);
 }
 

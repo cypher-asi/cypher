@@ -103,7 +103,7 @@ li.candidate.candidate[data-sent] {
 }
 
 li[data-sent] .candidateMsg {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .candidateKey {
@@ -175,7 +175,7 @@ li.word.word {
 }
 
 .word[data-role="key"] {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .word[data-role="counter"],
@@ -291,7 +291,7 @@ li.byteCol.byteCol {
 }
 
 .byteCol > [data-stream] {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .byteCol > [data-cipher] {
