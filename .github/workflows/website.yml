@@ -1,0 +1,236 @@
+# Checks for the website in apps/website, run on every pull request and on
+# main, and the Vercel deploys that follow them. Adapted from the CI workflow
+# of zauth (github.com/cypher-asi/zero-id, .github/workflows/ci.yml).
+#
+# Deploys: a push to main deploys to production once the check job has
+# passed; pull requests may get a Vercel preview. apps/website/vercel.json
+# turns off Vercel's own Git-integration deploys, so these are the only ones.
+# Until that file exists, Vercel's Git integration still deploys main and
+# the production job here skips (see "Check that Vercel's Git deploys are
+# off"), so the two never both deploy a commit.
+#
+# Trust model: a pull_request run executes the branch's own code and its
+# own copy of this file, so nothing a PR job can reach may touch
+# production. Production reads VERCEL_TOKEN, VERCEL_ORG_ID and
+# VERCEL_PROJECT_ID from the GitHub environment cypher-vercel-production-env,
+# which only deploy-production names and whose deployment branch policy
+# allows main alone (that policy, not this file, is what stops a PR that
+# adds the environment to its own job). Previews read differently named
+# secrets (VERCEL_PREVIEW_*) from cypher-vercel-preview-env, so a
+# repo-level VERCEL_TOKEN can never fall through into a PR job; the
+# preview token must be scoped to a Vercel team that holds only the
+# preview project, because a team token reaches every project in its team.
+# Previews stay off until the repo variable VERCEL_PREVIEWS_ENABLED is
+# "true". The production project is found by its domain
+# (PRODUCTION_DOMAIN below); without the secrets the deploy steps are
+# skipped and CI still passes.
+#
+# `vercel deploy` runs from the repository root and uploads the source; the
+# Vercel project's Root Directory (apps/website) picks the app, and Vercel
+# builds it remotely with the project's environment variables, as a Git
+# integration deployment does. That build runs `prebuild`, so every deploy
+# still migrates its database (apps/website/scripts/migrate.mjs). The check
+# job here has no DATABASE_URL, so its build skips the migration.
+name: website
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A new push to a PR cancels its older run. Every commit on main gets its
+# own group (by sha), so merges landing back to back are all checked instead
+# of the queued ones being dropped.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  VERCEL_CLI: vercel@68.9.0
+  # Deploys go to the Vercel project that serves this domain, looked up in
+  # the VERCEL_ORG_ID team; a VERCEL_PROJECT_ID naming another project only
+  # raises a warning with the ID to set.
+  PRODUCTION_DOMAIN: www.cypher.net
+  PRODUCTION_URL: https://www.cypher.net
+
+jobs:
+  check:
+    name: typecheck, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/website
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: apps/website/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  # Runs the PR's code with the preview token, so that token must not reach
+  # production (see the header). Off until the repo variable
+  # VERCEL_PREVIEWS_ENABLED is "true"; fork PRs never get secrets anyway.
+  deploy-preview:
+    name: Vercel preview
+    if: >-
+      github.event_name == 'pull_request'
+      && vars.VERCEL_PREVIEWS_ENABLED == 'true'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: cypher-vercel-preview-env
+    env:
+      # The Vercel CLI reads VERCEL_ORG_ID and VERCEL_PROJECT_ID; they are
+      # filled from the preview-only secret names.
+      VERCEL_TOKEN: ${{ secrets.VERCEL_PREVIEW_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_PREVIEW_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PREVIEW_PROJECT_ID }}
+      COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check for the Vercel preview secrets
+        id: secrets
+        run: |
+          missing=""
+          for name in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
+            [ -n "${!name}" ] || missing="$missing VERCEL_PREVIEW_${name#VERCEL_}"
+          done
+          if [ -n "$missing" ]; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Vercel preview skipped::Secrets of cypher-vercel-preview-env not set:$missing"
+          else
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          fi
+      # Catches the production project being configured as the preview one.
+      # It guards against a mistake, not an attacker: a PR can edit this step.
+      - name: Check that the preview project does not serve ${{ env.PRODUCTION_DOMAIN }}
+        if: steps.secrets.outputs.available == 'true'
+        run: |
+          project="$(curl -fsS --max-time 30 -H "Authorization: Bearer $VERCEL_TOKEN" \
+            "https://api.vercel.com/v9/projects/$VERCEL_PROJECT_ID?teamId=$VERCEL_ORG_ID")"
+          serves="$(printf '%s' "$project" | jq -r --arg d "$PRODUCTION_DOMAIN" '
+            ([.alias[]? | if type == "object" then .domain else . end]
+             + [.targets.production.alias[]?]) | index($d) != null')"
+          if [ "$serves" != "false" ]; then
+            echo "::error title=Preview project is production::VERCEL_PREVIEW_PROJECT_ID names the project serving $PRODUCTION_DOMAIN; previews need their own project in a team the production token is not in"
+            exit 1
+          fi
+      - uses: actions/setup-node@v7
+        if: steps.secrets.outputs.available == 'true'
+        with:
+          node-version-file: .nvmrc
+      - name: Deploy preview
+        if: steps.secrets.outputs.available == 'true'
+        run: |
+          url="$(npx --yes "$VERCEL_CLI" deploy --yes --archive=tgz --token "$VERCEL_TOKEN")"
+          echo "Preview deployment of $COMMIT_SHA: $url" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  deploy-production:
+    name: Vercel production
+    needs: [check]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # One production deploy at a time, never cancelled half way.
+    concurrency:
+      group: vercel-production
+      cancel-in-progress: false
+    environment:
+      name: cypher-vercel-production-env
+      url: ${{ env.PRODUCTION_URL }}
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+      # While Vercel's Git integration still deploys main, a deploy here
+      # would be a second one of the same commit.
+      - name: Check that Vercel's Git deploys are off
+        id: git
+        run: |
+          if [ -f apps/website/vercel.json ] \
+            && jq -e '.git.deploymentEnabled == false' apps/website/vercel.json > /dev/null; then
+            echo "off=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "off=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Vercel deploy skipped::apps/website/vercel.json does not set git.deploymentEnabled to false, so Vercel's Git integration deploys this commit"
+          fi
+      - name: Check for the Vercel secrets
+        id: secrets
+        if: steps.git.outputs.off == 'true'
+        run: |
+          missing=""
+          for name in VERCEL_TOKEN VERCEL_ORG_ID; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Vercel deploy skipped::Secrets of cypher-vercel-production-env not set:$missing"
+          else
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Find the Vercel project of ${{ env.PRODUCTION_DOMAIN }}
+        id: project
+        if: steps.secrets.outputs.available == 'true'
+        run: sh .github/scripts/vercel-project-id.sh
+      # Merges land faster than CI runs; a run whose commit is no longer
+      # the head of main leaves the deploy to the newer run, so an older
+      # commit never replaces a newer one in production.
+      - name: Check that this commit is still the head of main
+        id: head
+        if: steps.project.outputs.id != ''
+        run: |
+          head="$(git ls-remote origin refs/heads/main | cut -f1)"
+          if [ "$head" = "$GITHUB_SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Production deploy skipped::main moved on to $head; its run deploys instead"
+          fi
+      - uses: actions/setup-node@v7
+        if: steps.head.outputs.current == 'true'
+        with:
+          node-version-file: .nvmrc
+      - name: Deploy to production
+        id: deploy
+        if: steps.head.outputs.current == 'true'
+        env:
+          VERCEL_PROJECT_ID: ${{ steps.project.outputs.id }}
+        run: |
+          url="$(npx --yes "$VERCEL_CLI" deploy --prod --yes --archive=tgz --token "$VERCEL_TOKEN")"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Production deployment of $GITHUB_SHA: $url" | tee -a "$GITHUB_STEP_SUMMARY"
+      # The site has no endpoint reporting its commit (zauth checks /health
+      # for that), so this checks that the domain points at the deployment
+      # just made and that the home page answers 200.
+      - name: Check ${{ env.PRODUCTION_URL }}
+        if: steps.head.outputs.current == 'true'
+        env:
+          DEPLOY_URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          api() { curl -fsS --max-time 30 -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com$1?teamId=$VERCEL_ORG_ID"; }
+          deployed="$(api "/v13/deployments/${DEPLOY_URL#https://}" | jq -r '.id // empty' || true)"
+          live=""
+          for _ in $(seq 30); do
+            live="$(api "/v4/aliases/$PRODUCTION_DOMAIN" | jq -r '.deploymentId // empty' || true)"
+            if [ -n "$deployed" ] && [ "$live" = "$deployed" ] \
+              && curl -fsS --max-time 10 -o /dev/null "$PRODUCTION_URL/"; then
+              echo "$PRODUCTION_DOMAIN serves $deployed and answers 200"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "$PRODUCTION_DOMAIN serves deployment '${live:-unknown}', not '${deployed:-unknown}' ($DEPLOY_URL), or does not answer 200" >&2
+          exit 1

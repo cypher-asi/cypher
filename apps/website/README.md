@@ -111,7 +111,7 @@ The smoke test publishes a throwaway post for a few seconds, so give it a site o
 
 ## Deployment
 
-Hosted on [Vercel](https://vercel.com/). Pushes to `main` deploy to production. The project needs a Neon database and a private Blob store attached, which provide `DATABASE_URL` and `BLOB_READ_WRITE_TOKEN`. Each build migrates its database first.
+Hosted on [Vercel](https://vercel.com/). GitHub Actions deploys each push to `main` to production once the checks pass ([`.github/workflows/website.yml`](../../.github/workflows/website.yml)). The [root README](../../README.md#deploy) covers how deploys work and which secrets they need. The project needs a Neon database and a private Blob store attached, which provide `DATABASE_URL` and `BLOB_READ_WRITE_TOKEN`. Vercel builds every deployment, and each build migrates its database first.
 
 ## Pages
 
