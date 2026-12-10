@@ -1,0 +1,165 @@
+/* Lattice figures (lattice.tsx). Tokens come from .diagram. */
+
+.diagram .givens,
+p.givens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+table.lwe.lwe {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.lwe.lwe th,
+.lwe.lwe td {
+  padding: 9px 10px;
+  border: 1px solid var(--rule);
+  line-height: 1.35;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: normal;
+}
+
+.lwe.lwe th {
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.lwe.lwe th > span {
+  display: flex;
+  width: max-content;
+  margin-top: 6px;
+}
+
+.lwe.lwe td {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.lwe.lwe [data-hidden] {
+  border-style: dashed;
+  background: var(--wash);
+  color: var(--ink-2);
+}
+
+.lwe.lwe td[data-accent] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+@container (max-width: 480px) {
+  .lwe.lwe th,
+  .lwe.lwe td {
+    padding: 7px 6px;
+  }
+
+  .lwe.lwe td {
+    font-size: var(--text-2xs);
+    white-space: normal;
+  }
+
+  .lwe.lwe td > span {
+    white-space: nowrap;
+  }
+
+  /* The dashed, shaded columns already say hidden; the chips would crowd the table. */
+  .lwe.lwe th > span {
+    display: none;
+  }
+}
+
+/* Lattice */
+
+.latticePlot {
+  max-width: 480px;
+}
+
+/* ML-KEM's clock */
+
+.clock {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  align-items: center;
+  gap: 20px 32px;
+}
+
+.clockPlot {
+  width: 100%;
+  padding: 26px 8px;
+}
+
+.band,
+.bandAccent {
+  fill: none;
+  stroke-width: 12;
+}
+
+.band {
+  stroke: var(--rule-strong);
+}
+
+.bandAccent {
+  stroke: color-mix(in srgb, var(--color-accent) 45%, transparent);
+}
+
+.hub {
+  fill: var(--ink);
+}
+
+ol.steps.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+ol.steps.steps li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 2px solid var(--rule-strong);
+}
+
+ol.steps.steps li > :first-child {
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+}
+
+ol.steps.steps li > :last-child {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+ol.steps.steps li[data-accent] {
+  border-color: var(--accent);
+}
+
+ol.steps.steps li[data-accent] > :last-child {
+  color: var(--accent);
+}
+
+@container (max-width: 560px) {
+  .clock {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .clockPlot {
+    max-width: 290px;
+    margin: 0 auto;
+  }
+}

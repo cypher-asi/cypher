@@ -1,8 +1,12 @@
+import 'katex/dist/katex.min.css';
 import Markdown, { type Components, type ExtraProps } from 'react-markdown';
+import rehypeKatex from 'rehype-katex';
 import remarkGfm from 'remark-gfm';
+import remarkMath from 'remark-math';
 import { splitSourcesSection } from '@/features/research/extract';
 import { PostChart } from './charts/PostChart';
 import { CitedProse } from './CitedProse';
+import { normalizeMathDelimiters } from './math';
 import { sourceAnchor } from './SourcesPanel';
 import { rehypeCitedStatements } from './statements';
 import type { WritingPost } from './data';
@@ -80,7 +84,10 @@ function initials(name: string): string {
   return (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : (parts[0] ?? '?').slice(0, 2)).toUpperCase();
 }
 
-/** The open post, its sources list left to the Sources panel. Raw HTML in the source is never rendered. */
+/**
+ * The open post, its sources list left to the Sources panel. Raw HTML in the
+ * source is never rendered; math (`\( \)`, `\[ \]`) is typeset with KaTeX.
+ */
 export function Reader({ post, company }: { post: WritingPost; company: string }) {
   const { body } = splitSourcesSection(post.bodyMd);
   const cited = new Set(post.sources.map((source) => source.number));
@@ -111,11 +118,11 @@ export function Reader({ post, company }: { post: WritingPost; company: string }
       </header>
       <CitedProse className={`${article.prose} ${styles.prose}`}>
         <Markdown
-          remarkPlugins={[remarkGfm]}
-          rehypePlugins={[[rehypeCitedStatements, { cited, className: styles.statement }]]}
+          remarkPlugins={[remarkGfm, [remarkMath, { singleDollarTextMath: false }]]}
+          rehypePlugins={[rehypeKatex, [rehypeCitedStatements, { cited, className: styles.statement }]]}
           components={components(cited)}
         >
-          {body}
+          {normalizeMathDelimiters(body)}
         </Markdown>
       </CitedProse>
     </article>

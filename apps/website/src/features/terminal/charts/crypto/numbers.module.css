@@ -1,0 +1,158 @@
+/* RSA, Diffie–Hellman powers (numbers.tsx). Tokens come from .diagram. */
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.rsa {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 20px 28px;
+}
+
+@container (max-width: 520px) {
+  .rsa {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+table.ledger.ledger {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.ledger.ledger th,
+.ledger.ledger td {
+  padding: 7px 8px 7px 0;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 400;
+  line-height: 1.35;
+  text-align: left;
+  vertical-align: middle;
+  overflow-wrap: normal;
+}
+
+.ledger.ledger th {
+  color: var(--ink-2);
+}
+
+.ledger.ledger td:last-child {
+  padding-right: 0;
+  text-align: right;
+}
+
+.detail {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+}
+
+.ledger.ledger .num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ledger.ledger .ops th,
+.ledger.ledger .ops td {
+  border-bottom: 0;
+}
+
+.ledger.ledger .ops tr:first-child > * {
+  padding-top: 14px;
+}
+
+.ledger.ledger .ops td {
+  text-align: right;
+}
+
+.ledger.ledger td[data-tone="accent"] {
+  color: var(--accent);
+}
+
+.ledger sup,
+.axisNames sup {
+  font-size: 0.72em;
+  line-height: 0;
+}
+
+.clockWrap {
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto;
+}
+
+ul.legend.legend {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+}
+
+ul.legend.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+ul.legend.legend li::before {
+  width: 18px;
+  height: 0;
+  border-top: 2px solid var(--ink);
+  content: "";
+}
+
+ul.legend.legend li[data-tone="accent"] {
+  color: var(--accent);
+}
+
+ul.legend.legend li[data-tone="accent"]::before {
+  border-color: var(--accent);
+}
+
+/* Powers of 5 */
+
+.powers {
+  padding: 8px 4px 0 30px;
+}
+
+.diagram .xAxis,
+p.xAxis {
+  position: relative;
+  height: 1.5em;
+  margin: 6px 0 0;
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+}
+
+.xAxis > span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+}
+
+.diagram .axisNames,
+p.axisNames {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin: 4px 0 0;
+  color: var(--ink-2);
+  font-size: var(--text-2xs);
+}

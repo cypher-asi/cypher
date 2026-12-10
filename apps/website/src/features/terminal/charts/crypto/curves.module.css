@@ -1,0 +1,94 @@
+/* Elliptic-curve figures (curves.tsx). Tokens come from .diagram. */
+
+.real {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 24px;
+}
+
+.panel {
+  min-width: 0;
+}
+
+.panel > :last-child {
+  max-width: 300px;
+}
+
+@container (max-width: 480px) {
+  .real {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel > :last-child {
+    max-width: 260px;
+    margin: 0 auto;
+  }
+}
+
+/* The finite curve: the plot beside the list of multiples */
+
+.finite {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 20px 28px;
+}
+
+.finitePlot {
+  width: 100%;
+  max-width: 400px;
+  padding: 4px 4px 22px 24px;
+}
+
+ol.multiples.multiples {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 2px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+}
+
+ol.multiples.multiples li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  color: var(--ink-2);
+}
+
+ol.multiples.multiples li > :first-child {
+  color: var(--ink);
+}
+
+ol.multiples.multiples li[data-accent],
+ol.multiples.multiples li[data-accent] > :first-child {
+  color: var(--accent);
+}
+
+ol.multiples.multiples li[data-zero] {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--rule);
+}
+
+@container (max-width: 600px) {
+  .finite {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  ol.multiples.multiples {
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+  }
+}
+
+@container (max-width: 380px) {
+  ol.multiples.multiples {
+    grid-template-columns: repeat(2, auto);
+  }
+}

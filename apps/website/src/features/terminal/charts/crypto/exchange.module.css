@@ -1,0 +1,141 @@
+/* Key agreement layout (exchange.tsx). Tokens come from .diagram. */
+
+.diagram .agreed,
+p.agreed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.grid {
+  display: grid;
+  grid-template-areas:
+    "ah w bh"
+    "as w bs"
+    "ap w bp"
+    "ar sh br";
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 0.9fr) minmax(0, 1fr);
+  gap: 8px;
+}
+
+.ah { grid-area: ah; }
+.as { grid-area: as; }
+.ap { grid-area: ap; }
+.ar { grid-area: ar; }
+.bh { grid-area: bh; }
+.bs { grid-area: bs; }
+.bp { grid-area: bp; }
+.br { grid-area: br; }
+
+.diagram .head,
+p.head {
+  margin: 0;
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.value {
+  display: block;
+  margin: 2px 0 6px;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.value sup {
+  font-size: 0.72em;
+  line-height: 0;
+}
+
+.wire {
+  display: flex;
+  grid-area: w;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-bottom: 14px;
+  text-align: center;
+}
+
+.wire > .head {
+  margin-bottom: auto;
+}
+
+.diagram .msg,
+p.msg {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.line {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  background: var(--ink-2);
+}
+
+.msg[data-dir="right"] .line::after,
+.msg[data-dir="left"] .line::before {
+  position: absolute;
+  top: -3.5px;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  content: "";
+}
+
+.msg[data-dir="right"] .line::after {
+  right: -1px;
+  border-left: 7px solid var(--ink-2);
+}
+
+.msg[data-dir="left"] .line::before {
+  left: -1px;
+  border-right: 7px solid var(--ink-2);
+}
+
+.diagram .shared,
+p.shared {
+  display: flex;
+  grid-area: sh;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+.observer {
+  margin-top: 14px;
+}
+
+@container (max-width: 560px) {
+  .grid {
+    grid-template-areas: "ah" "as" "ap" "w" "bh" "bs" "bp" "ar" "br" "sh";
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wire {
+    padding: 6px 0 10px;
+  }
+
+  .wire > .head {
+    text-align: left;
+  }
+
+  .diagram .shared,
+  p.shared {
+    justify-content: flex-start;
+  }
+}

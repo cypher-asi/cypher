@@ -172,6 +172,27 @@
   height: auto;
 }
 
+/* KaTeX math: a touch smaller than KaTeX's default 1.21em so it sits with
+   Inter, and display equations scroll sideways on a phone instead of
+   overflowing the column. */
+.prose :global(.katex) {
+  font-size: 1.1em;
+  overflow-wrap: normal;
+}
+
+.prose :global(.katex-display) {
+  margin: 1.4em 0;
+  padding: 2px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+@media (max-width: 400px) {
+  .prose :global(.katex-display) > :global(.katex) {
+    font-size: 1em;
+  }
+}
+
 .prose table {
   width: 100%;
   border-collapse: collapse;

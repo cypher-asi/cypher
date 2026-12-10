@@ -78,6 +78,22 @@ cypher.net serves every post at `/{slug}`, so a slug belongs to one post across 
 
 When a post is saved, the API reads the numbered list under its `## Sources` (or Notes, References) heading, which looks like `1. Publisher, [Title](url), detail`. It also picks up inline `[n](url)` citations that have no list entry. Each URL becomes one row in `research_sources`, deduplicated by its normalized URL across every post. `post_sources` records which post cites which source, under which number.
 
+### Posts kept in the repo
+
+A post with figures keeps its Markdown in `content/posts/{slug}.md`, with frontmatter (`title`, `slug`, `summary`, and `site` and `kind` for publishing) and a `{slug}.research.md` beside it recording how each source was checked. The body supports:
+
+- **Figures.** A fenced block in the `chart` language whose only line is a figure's name, such as `kem`, draws that figure in its place. Figures live in `src/features/terminal/charts` (`PostChart.tsx`, and `crypto/` for the cryptography explainer). A name this build doesn't know draws nothing, so land a figure before publishing the post that uses it.
+- **Math.** `\( … \)` inline and `\[ … \]` on lines of their own are typeset with KaTeX. Single dollar signs stay text, so prices never turn into math.
+
+The database is still where a post lives; the file is its source. Publish or update it through the API, like a company site would:
+
+```bash
+CYPHER_API_KEY=<site key> npm run posts:publish -- --base https://cypher.net \
+  --author-name "…" --author-email … content/posts/<slug>.md
+```
+
+The script finds the site's post with that slug (or creates a draft by that author), saves the file over it and publishes it. The API stamps the publish time; the frontmatter `date` is a note for editors.
+
 ### Scripts
 
 ```bash
@@ -85,6 +101,8 @@ npm run site:create -- zode ZODE https://zode.org   # Registers a site and print
 npm run site:rotate-key -- zode                      # Replaces a site's key
 SOURCE_DATABASE_URL=… SOURCE_BLOB_READ_WRITE_TOKEN=… \
   npm run posts:import -- --site zode                # Copies a site's old posts and images (idempotent)
+CYPHER_API_KEY=… npm run posts:publish -- --base https://cypher.net \
+  --author-name … --author-email … content/posts/<slug>.md   # Publishes a repo post through the API
 npm run smoke:api -- --base https://cypher-website-vercel.vercel.app \
   --site smoke --key <smoke key> [--other-key <another site's key>]   # Checks a deployment end to end
 ```
@@ -100,7 +118,7 @@ Hosted on [Vercel](https://vercel.com/). Pushes to `main` deploy to production. 
 | Route | Description |
 |-------|-------------|
 | `/` | Workspace: Research and Companies on the left, the latest post in the center, its sources on the right |
-| `/{slug}` | The workspace with one post open. `?company=` filters Research to one company. Old `/writing/{site}/{kind}/{slug}` links redirect here. |
+| `/{slug}` | The workspace with one post open. `?company=` filters Research to one company. Old `/writing/{site}/{kind}/{slug}` links, and `/news/{slug}` and `/changelog/{slug}` (the canonical URL of a post on the `cypher` site), redirect here. |
 | `/companies` | The company grid and key facts |
 | `/vision` | Mission statement |
 | `/papers` | Papers index (the "papers" link), with papers at `/papers/the-grid`, `/papers/aura-harness`, `/papers/zns` and `/papers/zero-os`. `/research/*` redirects here. |

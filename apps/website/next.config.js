@@ -31,6 +31,10 @@ const nextConfig = {
       { source: '/research/:path*', destination: '/papers/:path*', permanent: true },
       // Posts moved from /writing/{site}/{kind}/{slug} to /{slug}.
       { source: '/writing/:site/:kind/:slug', destination: '/:slug', permanent: true },
+      // A post's canonical URL is base_url/{kind}/{slug}; for the cypher site,
+      // whose base_url is cypher.net, that is the post's page here.
+      { source: '/news/:slug', destination: '/:slug', permanent: true },
+      { source: '/changelog/:slug', destination: '/:slug', permanent: true },
     ];
   },
 };

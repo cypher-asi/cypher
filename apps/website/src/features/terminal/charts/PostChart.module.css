@@ -42,7 +42,8 @@ figure.figure {
 
 .figure .sources {
   margin-top: 18px;
-  color: var(--color-text-tertiary);
+  /* Secondary, not tertiary: the muted gray falls below 4.5:1 on the light theme. */
+  color: var(--color-text-secondary);
   font-size: var(--text-xs);
   line-height: 1.5;
 }

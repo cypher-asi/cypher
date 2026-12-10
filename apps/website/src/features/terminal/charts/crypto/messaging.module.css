@@ -1,0 +1,141 @@
+/* Delivery, KEM, signature, fingerprint and HKDF figures (messaging.tsx). Tokens come from .diagram. */
+
+.holding {
+  display: flex;
+  margin-top: 8px;
+}
+
+/* KEM: Alice's column, the overnight wire, Bob's column */
+
+.kem {
+  display: grid;
+  grid-template-areas:
+    "ah . bh"
+    "ak . bk"
+    "a1 . b1"
+    "ao w bo"
+    "a2 . b2"
+    "as eq bs";
+  grid-template-columns: minmax(0, 1fr) minmax(130px, 1fr) minmax(0, 1fr);
+  column-gap: 8px;
+}
+
+.ah { grid-area: ah; }
+.bh { grid-area: bh; }
+.ak { grid-area: ak; }
+.bk { grid-area: bk; }
+.a1 { grid-area: a1; }
+.b1 { grid-area: b1; }
+.ao { grid-area: ao; }
+.bo { grid-area: bo; }
+.w { grid-area: w; }
+.a2 { grid-area: a2; }
+.b2 { grid-area: b2; }
+.as { grid-area: as; }
+.bs { grid-area: bs; }
+.eq { grid-area: eq; }
+
+.diagram .kemHead,
+p.kemHead {
+  margin: 0 0 8px;
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.down {
+  display: flex;
+  height: 34px;
+}
+
+.wire {
+  display: flex;
+  align-items: center;
+}
+
+.diagram .same,
+p.same {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-align: center;
+}
+
+.same > span {
+  font-size: var(--text-lg);
+}
+
+@container (max-width: 560px) {
+  .kem {
+    grid-template-areas: "ah" "ak" "a1" "ao" "a2" "as" "w" "bh" "bk" "b1" "bo" "b2" "bs" "eq";
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wire {
+    min-height: 56px;
+  }
+
+  .diagram .same,
+  p.same {
+    justify-content: flex-start;
+    margin-top: 10px;
+  }
+}
+
+/* Signature */
+
+.statement {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.verdict {
+  margin-top: 6px;
+  color: var(--accent);
+  font-size: var(--text-xs);
+}
+
+/* HKDF: one secret, two labelled branches */
+
+.kdf {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.6fr);
+  align-items: center;
+  gap: 8px;
+}
+
+ul.kdfBranches.kdfBranches {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+ul.kdfBranches.kdfBranches > li {
+  display: grid;
+  grid-template-columns: minmax(96px, 0.8fr) minmax(0, 1fr);
+  align-items: center;
+  margin: 0;
+}
+
+@container (max-width: 560px) {
+  .kdf {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  ul.kdfBranches.kdfBranches > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
