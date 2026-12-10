@@ -95,8 +95,9 @@ figure.figure {
   font-weight: 500;
 }
 
+/* Secondary, not tertiary: the muted gray is below 4.5:1 in both themes. */
 .rowDetail {
-  color: var(--color-text-tertiary);
+  color: var(--color-text-secondary);
   font-size: var(--text-xs);
   font-weight: 400;
   line-height: 1.35;
@@ -805,7 +806,8 @@ figure.figure {
 
 .rowValueSub {
   display: block;
-  color: var(--color-text-tertiary);
+  /* Secondary for contrast, as .rowDetail. */
+  color: var(--color-text-secondary);
 }
 
 /* Dimming comes from the shared .bar and .rowValue rule, so the pair's bars and sub-values dim once. */

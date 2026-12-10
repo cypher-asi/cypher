@@ -65,6 +65,7 @@ export const SITE: SiteConfig = {
     { id: 'wilder-world', label: 'Wilder World', description: 'A virtual simulation', href: 'https://wilderworld.com' },
     { id: 'z-chain', label: 'Z Chain', description: 'A blazing-fast blockchain', href: 'https://zchain.org' },
     { id: 'zero', label: 'ZERO', description: 'A secure messenger', href: 'https://zero.tech' },
+    { id: 'cypher', label: 'CYPHER', description: 'A sovereign AI stack', href: 'https://www.cypher.net', siteId: 'cypher' },
   ],
   status: {
     links: [

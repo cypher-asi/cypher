@@ -20,18 +20,27 @@ const feed = [
   item('zode', 'latest', '2026-11-15T00:00:00Z'),
   item('other', 'middle', '2026-11-10T00:00:00Z'),
   item('zode', 'oldest', '2026-11-01T00:00:00Z'),
+  item('cypher', 'crypto', '2026-10-20T00:00:00Z'),
 ];
 
 describe('selectWriting', () => {
   it('lists every site and opens the latest post', () => {
     const { rows, open } = selectWriting(feed, null);
-    expect(rows.map((row) => row.slug)).toEqual(['latest', 'middle', 'oldest']);
+    expect(rows.map((row) => row.slug)).toEqual(['latest', 'middle', 'oldest', 'crypto']);
     expect(open?.slug).toBe('latest');
   });
 
   it('labels each row with its company', () => {
     const { rows } = selectWriting(feed, null);
-    expect(rows[0].company).toBe('ZODE');
+    expect(rows.map((row) => row.company)).toEqual(['ZODE', 'OTHER', 'ZODE', 'CYPHER']);
+  });
+
+  it("narrows to Cypher's own posts", () => {
+    expect(companyById('cypher')).toMatchObject({ label: 'CYPHER', href: 'https://www.cypher.net', siteId: 'cypher' });
+    const { rows, open } = selectWriting(feed, companyById('cypher'));
+    expect(rows.map((row) => row.slug)).toEqual(['crypto']);
+    expect(rows[0].company).toBe('CYPHER');
+    expect(open?.slug).toBe('crypto');
   });
 
   it("narrows to a company's posts and opens its latest", () => {
