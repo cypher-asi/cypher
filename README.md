@@ -50,10 +50,10 @@ zauth deploys:
 - Pull request previews are off until the repository variable
   `VERCEL_PREVIEWS_ENABLED` is `true` (see below).
 - `apps/website/vercel.json` sets `"git": { "deploymentEnabled": false }`, so
-  Vercel's own Git integration doesn't deploy as well. Until that file exists,
-  Vercel's Git integration still deploys `main` and the production job skips,
-  so a commit is never deployed twice. When a secret is missing the deploy steps
-  skip with a notice and CI still passes.
+  Vercel's own Git integration doesn't deploy as well. The production job checks
+  for that setting and skips without it, so a commit is never deployed twice.
+  When a secret is missing the deploy steps skip with a notice and CI still
+  passes.
 
 Production secrets live in the GitHub environment
 `cypher-vercel-production-env`, which only `main` can deploy to:
