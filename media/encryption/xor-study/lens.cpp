@@ -75,8 +75,7 @@ int main(int argc,char**argv){
  sphere({4.92,0,0},.78,gold,.08+.24*ease(3.35,3.9,timeSec)+finish*.23);
  auto center=project({4.92,0,0});fprintf(stderr,"%.2f %.2f\n",center.x/S,center.y/S);
  for(int j=0;j<H;j++)for(int i=0;i<W;i++){
-  double v=exp(-pow((i-690)/530.,2)-pow((j-430)/312.,2));
-  double c[]={8+8*v,9+12*v,13+18*v};
+  double c[]={1,1,2};
   for(int b=0;b<S;b++)for(int a=0;a<S;a++){
    Pixel q=buf[S*j+b][S*i+a];
    c[0]+=q.r/(S*S);c[1]+=q.g/(S*S);c[2]+=q.b/(S*S);
