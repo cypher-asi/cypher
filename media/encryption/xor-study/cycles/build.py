@@ -1,12 +1,15 @@
 """Build the standalone Cycles plate in Blender 4.5 or its bpy module."""
 from pathlib import Path
 from math import tau, cos, sin
+import sys
 import bpy
 from mathutils import Vector
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 s = bpy.context.scene
-s.frame_start, s.frame_end = 228, 347
+test = '--uhd-test' in sys.argv
+s.frame_start, s.frame_end = (168, 407) if test else (228, 347)
+frames = range(s.frame_start, s.frame_end + 1)
 r = s.render
 r.engine = 'CYCLES'
 r.resolution_x, r.resolution_y, r.resolution_percentage = 1920, 1080, 50
@@ -14,7 +17,9 @@ r.fps = 24
 r.filepath = '//plates/####'
 r.image_settings.file_format = 'PNG'
 r.use_persistent_data = True
-s.cycles.samples = 6
+if test:
+    r.resolution_x, r.resolution_y, r.resolution_percentage = 3840, 2160, 100
+s.cycles.samples = 24 if test else 6
 s.cycles.max_bounces = 4
 s.cycles.sample_clamp_indirect = 5
 s.cycles.use_denoising = True
@@ -116,7 +121,7 @@ for x, radius, gauge, mat in [(-5.32, 2.88, .116, steel), (-5.20, 2.88, .036, go
                               (-5.32, 3.10, .024, steel), (4.4, .91, .06, gold), (4.59, .99, .025, steel)]:
     tube('Collar', [ring(x, radius, tau*k/192) for k in range(192)], gauge, mat, True)
 ball('Output', (4.92, 0, 0), .78, gold)
-for f in range(228, 348):
+for f in frames:
     rotor.rotation_euler.x = .13*f/24
     rotor.keyframe_insert('rotation_euler', frame=f)
 for n in range(16):
@@ -125,10 +130,10 @@ for n in range(16):
     ball('Socket', cable(a, 0), .225, gold)
     ball('Indicator', ring(-4.92, 2.88, a), .11, light)
     for start, duration in [((4.7+.29*n if n else 0)+.3, 3.4), (11+.08*n, 2.8)]:
-        if start+duration < 9.5:
+        if start+duration < s.frame_start / 24:
             continue
         pulse = ball('Pulse', cable(a, 0), .135, light)
-        for f in range(228, 348):
+        for f in frames:
             t = (f/24-start)/duration
             pulse.location = cable(a, min(1, max(0, t)))
             pulse.scale = (ease(t*22)*ease((1-t)*22),)*3
@@ -136,4 +141,4 @@ for n in range(16):
                 pulse.keyframe_insert(field, frame=f)
 
 s.frame_set(288)
-bpy.ops.wm.save_as_mainfile(filepath=str(Path(__file__).resolve().with_name('xor-studio.blend')), compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(Path(__file__).resolve().with_name('xor-test.blend' if test else 'xor-studio.blend')), compress=True)
