@@ -27,6 +27,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
+# Private render inputs, frames and logs
+/private/runpod-n3o/
+
 # misc
 .DS_Store
 *.pem
