@@ -22,3 +22,9 @@ python cycles/finish.py /tmp/xor-uhd --still 308
 ```
 
 `/tmp/xor-uhd/final0308.png` corresponds to `xor-4k-0308.png` (3.33 seconds into the preview). Cycles CPU, AgX Medium High Contrast, 24 samples with denoising: 146.4 seconds locally. The still path skips video encoding. Future sequence runs write `xor-cycles-branded.mp4`, leaving the original preview intact. Test adjacent frames for temporal noise before a full GPU run.
+
+## Ten-second GPU test (frames 168–407)
+
+Build separately with `python cycles/build.py --uhd-test` from `xor-study` (bpy 4.5.3). Transfer `cycles/xor-test.blend` and `cycles/gpu_test.py` to a fresh directory on the authorized NVIDIA test pod. Run `python gpu_test.py probe`, verify GPU usage and review frame 308, then estimate runtime before `python gpu_test.py remaining`. Both commands require a Cycles GPU. Retrieve `plates/` and terminate the test pod immediately, including on failure. Verify removal through RunPod.
+
+Locally run `python cycles/finish.py plates --uhd-test` to composite and encode `cycles/xor-uhd-test.mp4`. Check for 240 frames at UHD 24 fps and no audio before delivery. The probe alone can be composited with `--uhd-test --still 308`.
