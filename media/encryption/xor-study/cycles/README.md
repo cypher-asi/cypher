@@ -28,3 +28,14 @@ python cycles/finish.py /tmp/xor-uhd --still 308
 Build separately with `python cycles/build.py --uhd-test` from `xor-study` (bpy 4.5.3). Transfer `cycles/xor-test.blend` and `cycles/gpu_test.py` to a fresh directory on the authorized NVIDIA test pod. Run `python gpu_test.py probe`, verify GPU usage and review frame 308, then estimate runtime before `python gpu_test.py remaining`. Both commands require a Cycles GPU. Retrieve `plates/` and terminate the test pod immediately, including on failure. Verify removal through RunPod.
 
 Locally run `python cycles/finish.py plates --uhd-test` to composite and encode `cycles/xor-uhd-test.mp4`. Check for 240 frames at UHD 24 fps and no audio before delivery. The probe alone can be composited with `--uhd-test --still 308`.
+
+## Replace the presenter
+
+From `media/encryption/xor-study`, use Python with Pillow and FFmpeg on PATH. Supply the original Cycles PNG plates `0228.png` through `0347.png` (960×540 for the local preview), not the captioned `final` images.
+
+```sh
+python cycles/presenter.py /tmp/ren7plates presenter.mp4 cycles/my-split.mp4
+ffplay -autoexit cycles/my-split.mp4
+```
+
+Replace `presenter.mp4` with a still or video. Use square pixels, ideally 9:16 at 540×960 or larger, with the face near center. The compositor scales to cover, center-crops and rounds the corners. It takes the first five seconds at 24 fps and holds the last frame for shorter clips. The 1920×1080 H.264 output is silent and refuses to overwrite an existing file. The left panel centers titles and captions at x=670; the right inset starts at x=1340. The reference portrait and local review movie are not committed.
