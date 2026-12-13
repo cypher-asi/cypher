@@ -6,7 +6,7 @@ import subprocess as sp
 import sys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
-out = Path('/tmp/xor-restyled-frames')
+out = Path('/tmp/xor-centered-frames')
 out.mkdir(exist_ok=True)
 white, gold, muted = (242,244,249), (255,219,159), (152,167,186)
 
@@ -16,13 +16,37 @@ def face(size, sans):
     font.set_variation_by_axes([24, 500] if sans else [490])
     return font
 
+@lru_cache(None)
+def mark():
+    # Cut in the black gap before the Y of the site's wordmark.
+    with Image.open('../../../apps/website/public/images/brand/cypher-wordmark.png') as source:
+        mask = source.crop((43, 74, 270, 260)).convert('L')
+    return mask.resize((100, 82), Image.Resampling.LANCZOS)
+
+def opening(im, i):
+    if i < 60:
+        card = Image.new('RGB', im.size, (1, 1, 2))
+        if i < 26:
+            title, font, alpha = 'CYPHER RESEARCH', face(56, True), min(1, (26-i)/5)
+        else:
+            title, font, alpha = 'XOR 4 BYTES', face(76, False), min(1, (i-26)/5, (56-i)/6)
+        # Center the ink rather than the font's advance or baseline.
+        mask = Image.new('L', im.size)
+        ImageDraw.Draw(mask).text((960, 540), title, font=font, anchor='mm', fill=255)
+        ink = mask.crop(mask.getbbox())
+        pos = (960 - (ink.width+1)//2, 540 - (ink.height+1)//2)
+        card.paste(white, pos, ink.point(lambda v: v*max(0, alpha)))
+        im = Image.blend(card, im, max(0, (i-56)/4))
+    im.paste(gold, (66, 30), mark())
+    return im
+
 def frame(i):
     t = i / 24
     result = sp.run([out/'lens', str(i), '2'], capture_output=True, check=True)
     scene = Image.frombytes('RGB', (1400,860), result.stdout)
     x,y = map(float,result.stderr.split())
     lights = scene.resize((350,215)).point(lambda c:max(0,c-48))
-    for blur, gain in [(3,.39),(16,.56)]:
+    for blur, gain in [(3,.19),(16,.24)]:
         scene = ImageChops.add(scene, lights.filter(ImageFilter.GaussianBlur(blur)).point(lambda c:c*gain).resize(scene.size))
     im = Image.new('RGB',(1920,1080),(1,1,2))
     im.paste(scene,(520,100))
@@ -33,9 +57,6 @@ def frame(i):
         d.text((x,y),s,font=face(size,sans),fill=(*col,round(255*a)),anchor='mm')
     def fade(start):
         return min(1,max(0,(t-start)*3))
-    text(90,65,'/C',44,gold)
-    text(277,65,'XOR  /  FOUR BITS',26,white)
-    text(1736,65,'CYPHER RESEARCH',26,white,True)
     text(153,177,'MESSAGE',27,muted)
     text(302,177,'XOR',27,muted)
     text(432,177,'KEY',27,gold)
@@ -60,11 +81,11 @@ def frame(i):
         if start<=t<=end:
             text(960,1014,s,30,white,True,min(fade(start),min(1,(end-t)*3)))
     im.paste(overlay,mask=overlay.getchannel('A'))
-    im.save(out/f'{i:03}.png',compress_level=1)
+    opening(im, i).save(out/f'{i:03}.png',compress_level=1)
 
 if __name__ == '__main__':
     sp.run(['g++','-O3','-ffast-math','lens.cpp','-o',out/'lens'],check=True)
     with ProcessPoolExecutor(4) as pool:
         list(pool.map(frame, map(int,sys.argv[1:]) if sys.argv[1:] else range(480)))
     if len(sys.argv)==1:
-        sp.run(['ffmpeg','-loglevel','error','-y','-framerate','24','-i',out/'%03d.png','-frames:v','480','-vf','scale=out_color_matrix=bt709','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:v','libx264','-preset','fast','-crf','15','-pix_fmt','yuv420p','-movflags','+faststart','xor-restyled.mp4'],check=True)
+        sp.run(['ffmpeg','-loglevel','error','-y','-framerate','24','-i',out/'%03d.png','-frames:v','480','-vf','scale=out_color_matrix=bt709','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:v','libx264','-preset','fast','-crf','15','-pix_fmt','yuv420p','-movflags','+faststart','xor-centered.mp4'],check=True)

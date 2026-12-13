@@ -27,10 +27,13 @@ void sphere(V p,double radius,V metal,double emission=0){
   w=sqrt(w);double depth=25-d+radius*w;
   Pixel &q=buf[j][i];if(depth<=q.depth)continue;
   double f=1-w, rim=f*f;
-  double key=max(0.,-.48*u-.73*v+.48*w);
-  double soft=max(0.,.82*u+.43*v+.37*w);
-  double light=(.11+.42*key+.75*rim+1.55*pow(key,14)+.65*pow(soft,16)+emission)*pow(18/d,1.6);
-  double reflection=85*pow(key,32)+45*rim;
+  // Softbox and narrow edge card reflected in the curved surface.
+  double rx=2*w*u, ry=2*w*v, rz=2*w*w-1;
+  double box=exp(-3*pow(rx+.42,2)-13*pow(ry+.69,2))*ease(-.55,.35,rz);
+  double strip=exp(-35*pow(rx-.88,2)-2*ry*ry)*ease(-.8,.2,rz);
+  double key=max(0.,-.45*u-.78*v+.43*w);
+  double light=(.14+.54*key+.58*rim+.42*box+emission*.68)*pow(18/d,.85);
+  double reflection=95*box+75*strip+57*rim;
   q={float(depth),float(light*metal.x+reflection),float(light*metal.y+reflection),float(light*metal.z+reflection)};
  }
 }
@@ -42,9 +45,9 @@ V cable(double a,double t){
 }
 int main(int argc,char**argv){
  timeSec=atoi(argv[1])/24.; S=atoi(argv[2]);
- yaw=-.91+1.49*ease(-2,14,timeSec)-.37*ease(14,20,timeSec);
- pitch=.22*cos(timeSec*.31);
- lens=1440+310*ease(0,7,timeSec)-90*ease(14,20,timeSec);
+ yaw=-.48+.86*ease(1,19,timeSec);
+ pitch=.12*cos(timeSec*.19);
+ lens=1600+65*ease(2,17,timeSec);
  double roll=.13*timeSec,finish=ease(13.6,15,timeSec);
  for(int k=0;k<1800;k++){
   double a=tau*k/1800;
@@ -78,7 +81,17 @@ int main(int argc,char**argv){
   double c[]={1,1,2};
   for(int b=0;b<S;b++)for(int a=0;a<S;a++){
    Pixel q=buf[S*j+b][S*i+a];
-   c[0]+=q.r/(S*S);c[1]+=q.g/(S*S);c[2]+=q.b/(S*S);
+   if(!q.depth)continue;
+   // Screen-space contact: nearby raised surfaces block the upper-left key.
+   double visibility=1;
+   for(int offset:{3,7,13,21}){
+    int px=S*i+a-S*offset/2, py=S*j+b-S*offset;
+    if(px<0||py<0)continue;
+    double dz=buf[py][px].depth-q.depth;
+    visibility-=.16*ease(.007*offset,.018*offset,dz)*(1-ease(.32,1.15,dz));
+   }
+   double gain=visibility/(S*S);
+   c[0]+=q.r*gain;c[1]+=q.g*gain;c[2]+=q.b*gain;
   }
   for(int k=0;k<3;k++)rgb[j][i][k]=min(255.,c[k]);
  }
