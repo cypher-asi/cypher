@@ -39,3 +39,14 @@ ffplay -autoexit cycles/my-split.mp4
 ```
 
 Replace `presenter.mp4` with a still or video. Use square pixels, ideally 9:16 at 540×960 or larger, with the face near center. The compositor scales to cover and center-crops the portrait. Both panels have square corners and matching one-pixel gray borders outside the artwork. It takes the first five seconds at 24 fps and holds the last frame for shorter clips. The 1920×1080 H.264 output is silent and refuses to overwrite an existing file. The left panel centers titles and captions at x=670; the right inset starts at x=1340. The reference portrait and local review movie are not committed.
+
+### Aligned panel handoff
+
+Call `presenter.place_panels(canvas, portrait)` once on the finished RGB explainer canvas. It draws both square gray borders in place. Coordinates below are inclusive. The portrait remains unscaled, with its outer background rows repeated above and below by 35 pixels at HD or 70 at UHD. Use a clean backdrop at both edges.
+
+| Canvas | Left x | Right x | Both y | Gap | Stroke | Portrait size and origin |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1920×1080 | 24–1316 | 1339–1880 | 24–1055 | 22 | 1 | 540×960 at (1340,60) |
+| 3840×2160 | 48–2633 | 2678–3761 | 48–2111 | 44 | 2 | 1080×1920 at (2680,120) |
+
+The CLI makes an HD preview. For UHD, pass native UHD artwork and portrait to the helper rather than enlarging the preview.

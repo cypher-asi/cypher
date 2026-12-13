@@ -42,6 +42,29 @@ def explainer(source, frame):
     return canvas
 
 
+def place_panels(canvas, portrait):
+    """Place a native 9:16 portrait and outline both panels on an HD or UHD canvas."""
+    scale = canvas.width // 1920
+    if scale not in (1, 2) or canvas.size != (1920*scale, 1080*scale):
+        raise ValueError('Expected HD or UHD canvas')
+    if portrait.size != (540*scale, 960*scale):
+        raise ValueError('Expected a 9:16 portrait at the canvas scale')
+
+    # Extend only the background rows; preserve the helmet and original framing.
+    x, y = 1340*scale, 60*scale
+    top, bottom = 24*scale, 1056*scale
+    padding = y - top - scale
+    canvas.paste(portrait, (x, y))
+    for row, dest in ((0, y-padding), (portrait.height-1, y+portrait.height)):
+        edge = portrait.crop((0, row, portrait.width, row+1))
+        canvas.paste(edge.resize((portrait.width, padding)), (x, dest))
+
+    draw = ImageDraw.Draw(canvas)
+    for left, right in ((24, 1317), (1339, 1881)):
+        draw.rectangle((left*scale, top, right*scale-1, bottom-1),
+                       outline=BORDER, width=scale)
+
+
 def compose(plates, presenter, output, tmp):
     filters = ('tpad=stop_mode=clone:stop_duration=5,fps=24,'
                'scale=540:960:force_original_aspect_ratio=increase,crop=540:960,setsar=1')
@@ -51,10 +74,7 @@ def compose(plates, presenter, output, tmp):
         with Image.open(plates/f'{228+n:04}.png') as source:
             canvas = explainer(source, 228+n)
         with Image.open(tmp/f'portrait{n+1:03}.png') as portrait:
-            canvas.paste(portrait.convert('RGB'), (1340, 60))
-        draw = ImageDraw.Draw(canvas)
-        draw.rectangle((24, 24, 1316, 1055), outline=BORDER)
-        draw.rectangle((1339, 59, 1880, 1020), outline=BORDER)
+            place_panels(canvas, portrait.convert('RGB'))
         canvas.save(tmp/f'split{n:03}.png', compress_level=1)
     subprocess.run(FFMPEG + ['-n', '-framerate', '24', '-i', tmp/'split%03d.png', '-an',
                               '-vf', 'scale=out_color_matrix=bt709', '-c:v', 'libx264',
