@@ -50,6 +50,10 @@ def frame(i):
         scene = ImageChops.add(scene, lights.filter(ImageFilter.GaussianBlur(blur)).point(lambda c:c*gain).resize(scene.size))
     im = Image.new('RGB',(1920,1080),(1,1,2))
     im.paste(scene,(520,100))
+    composite(im, i, x, y).save(out/f"{i:03}.png", compress_level=1)
+
+def composite(im, i, x, y):
+    t = i / 24
     overlay = Image.new('RGBA',im.size)
     d = ImageDraw.Draw(overlay)
     def text(x,y,s,size,col=white,sans=False,a=1):
@@ -81,7 +85,7 @@ def frame(i):
         if start<=t<=end:
             text(960,1014,s,30,white,True,min(fade(start),min(1,(end-t)*3)))
     im.paste(overlay,mask=overlay.getchannel('A'))
-    opening(im, i).save(out/f'{i:03}.png',compress_level=1)
+    return opening(im, i)
 
 if __name__ == '__main__':
     sp.run(['g++','-O3','-ffast-math','lens.cpp','-o',out/'lens'],check=True)
