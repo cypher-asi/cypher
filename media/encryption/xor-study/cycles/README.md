@@ -10,3 +10,15 @@ python cycles/finish.py /tmp/xor-plates
 The scene uses frames 228–347 inclusive at 24 fps, CPU Cycles, 6 samples with denoising, AgX Medium High Contrast and 50% of 1920×1080. For a higher quality plate, use 100% and increase samples before rendering. Keep four-digit PNG names and source frame numbers. The finishing script writes `cycles/xor-cycles.mp4` and needs the repository fonts and website wordmark. The scene alone has no typography.
 
 To regenerate the scene from scratch, run `blender -b --factory-startup --python-exit-code 1 -P cycles/build.py` (overwrites the blend). The build script also works with Python 3.11 and `bpy==4.5.3`.
+
+## Native UHD review frame
+
+From `media/encryption/xor-study`, with bpy 4.5.3 and Pillow installed:
+
+```sh
+mkdir -p /tmp/xor-uhd
+python -c 'import bpy; bpy.ops.wm.open_mainfile(filepath="cycles/xor-studio.blend"); s=bpy.context.scene; s.frame_set(308); r=s.render; r.resolution_x=3840; r.resolution_y=2160; r.resolution_percentage=100; s.cycles.samples=24; s.cycles.use_denoising=True; r.filepath="/tmp/xor-uhd/0308.png"; bpy.ops.render.render(write_still=True)'
+python cycles/finish.py /tmp/xor-uhd --still 308
+```
+
+`/tmp/xor-uhd/final0308.png` corresponds to `xor-4k-0308.png` (3.33 seconds into the preview). Cycles CPU, AgX Medium High Contrast, 24 samples with denoising: 146.4 seconds locally. The still path skips video encoding. Future sequence runs write `xor-cycles-branded.mp4`, leaving the original preview intact. Test adjacent frames for temporal noise before a full GPU run.

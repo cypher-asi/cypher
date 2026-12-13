@@ -17,27 +17,29 @@ def face(size, sans):
     return font
 
 @lru_cache(None)
-def mark():
+def mark(scale):
     # Cut in the black gap before the Y of the site's wordmark.
     with Image.open('../../../apps/website/public/images/brand/cypher-wordmark.png') as source:
         mask = source.crop((43, 74, 270, 260)).convert('L')
-    return mask.resize((100, 82), Image.Resampling.LANCZOS)
+    return mask.resize((100*scale, 82*scale), Image.Resampling.LANCZOS)
 
-def opening(im, i):
+def opening(im, i, scale):
     if i < 60:
         card = Image.new('RGB', im.size, (1, 1, 2))
         if i < 26:
-            title, font, alpha = 'CYPHER RESEARCH', face(56, True), min(1, (26-i)/5)
+            title, font, alpha = 'CYPHER RESEARCH', face(56*scale, True), min(1, (26-i)/5)
         else:
-            title, font, alpha = 'XOR 4 BYTES', face(76, False), min(1, (i-26)/5, (56-i)/6)
+            title, font, alpha = 'XOR 4 BYTES', face(76*scale, False), min(1, (i-26)/5, (56-i)/6)
         # Center the ink rather than the font's advance or baseline.
         mask = Image.new('L', im.size)
-        ImageDraw.Draw(mask).text((960, 540), title, font=font, anchor='mm', fill=255)
+        ImageDraw.Draw(mask).text((im.width//2, im.height//2), title, font=font, anchor='mm', fill=255)
         ink = mask.crop(mask.getbbox())
-        pos = (960 - (ink.width+1)//2, 540 - (ink.height+1)//2)
+        pos = (im.width//2 - (ink.width+1)//2, im.height//2 - (ink.height+1)//2)
         card.paste(white, pos, ink.point(lambda v: v*max(0, alpha)))
         im = Image.blend(card, im, max(0, (i-56)/4))
-    im.paste(gold, (66, 30), mark())
+    im.paste(gold, (66*scale, 30*scale), mark(scale))
+    ImageDraw.Draw(im).text((1854*scale, 65*scale), 'CYPHER RESEARCH',
+                            font=face(26*scale, True), fill=white, anchor='rm')
     return im
 
 def frame(i):
@@ -54,11 +56,16 @@ def frame(i):
 
 def composite(im, i, x, y):
     t = i / 24
+    scale = im.width // 1920
+    if not scale or im.size != (1920*scale, 1080*scale):
+        raise ValueError('Expected an integer multiple of 1920x1080')
+    def coords(*values):
+        return tuple(v*scale for v in values)
     overlay = Image.new('RGBA',im.size)
     d = ImageDraw.Draw(overlay)
     def text(x,y,s,size,col=white,sans=False,a=1):
         if a <= 0: return
-        d.text((x,y),s,font=face(size,sans),fill=(*col,round(255*a)),anchor='mm')
+        d.text(coords(x,y),s,font=face(size*scale,sans),fill=(*col,round(255*a)),anchor='mm')
     def fade(start):
         return min(1,max(0,(t-start)*3))
     text(153,177,'MESSAGE',27,muted)
@@ -72,11 +79,11 @@ def composite(im, i, x, y):
         if a:
             text(153,yy,f'{m:04b}',36,white,a=a)
             ink=(*muted,int(255*a))
-            d.ellipse((290,yy-12,314,yy+12),outline=ink,width=2)
-            d.line((302,yy-11,302,yy+11),ink,2)
-            d.line((291,yy,313,yy),ink,2)
+            d.ellipse(coords(290,yy-12,314,yy+12),outline=ink,width=2*scale)
+            d.line(coords(302,yy-11,302,yy+11),ink,2*scale)
+            d.line(coords(291,yy,313,yy),ink,2*scale)
             text(432,yy,f'{m^13:04b}',36,gold,a=a)
-            d.ellipse((520,yy-5,530,yy+5),fill=(*gold,int(255*a)))
+            d.ellipse(coords(520,yy-5,530,yy+5),fill=(*gold,int(255*a)))
     for j,s in enumerate(['Same bits give 0.','Different bits give 1.']):
         text(287,486+j*54,s,32,white,True,1-fade(4.5))
     text(x+520,y+296,'1101',72,gold,a=fade(3.2))
@@ -85,7 +92,7 @@ def composite(im, i, x, y):
         if start<=t<=end:
             text(960,1014,s,30,white,True,min(fade(start),min(1,(end-t)*3)))
     im.paste(overlay,mask=overlay.getchannel('A'))
-    return opening(im, i)
+    return opening(im, i, scale)
 
 if __name__ == '__main__':
     sp.run(['g++','-O3','-ffast-math','lens.cpp','-o',out/'lens'],check=True)
