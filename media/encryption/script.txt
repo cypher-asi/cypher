@@ -1,0 +1,28 @@
+Alice needs to send Bob a name. His phone is offline.
+How can a server hold that name overnight without learning it?
+Imagine the entire message fits into four bits. Watch the middle two.
+Underneath, lay a secret key. Each digit acts like a switch.
+A zero leaves the bit above it alone. A one flips it.
+So the second bit turns on, and the third turns off.
+This is XOR. Different bits give one. Matching bits give zero.
+Only the bottom row travels to the server. Now take its place.
+Could Alice have sent four zeros? Try the key shown in gold.
+That works. But a different key makes four ones work too.
+Pick any message. Exactly one key connects it to what you saw.
+Here are all sixteen possibilities. What would make one more likely?
+Suppose Alice picks her key uniformly at random, independently of the message.
+Every message now has the same chance of producing this particular result.
+So seeing it changes nothing about your odds. Even a good guess stays just as good.
+Keep that random key secret, as long as the message, and use it only once.
+That’s a one-time pad. And Bob already knows which path to follow.
+Watch those same two switches. Flip a bit twice, and you’re back.
+But a gigabyte of text would need a gigabyte of fresh key.
+Real phones can start much smaller. First, whose public key is this?
+Alice checks the phone’s authorization against an identity key she already trusts.
+Using Bob’s public key, she creates a secret and a package.
+Only the package travels. Bob’s private key recovers the secret later.
+Both phones derive the same encryption key from that shared secret.
+Alice sends encrypted text with an authentication tag. Change one bit…
+…and the check fails. Bob’s phone rejects the altered message.
+With the original intact, Bob can read the name in the morning.
+The server still knows who contacted whom. The name stays between them.
