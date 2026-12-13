@@ -6,14 +6,14 @@ import subprocess as sp
 import sys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
-out = Path('/tmp/xframes')
+out = Path('/tmp/xor-restyled-frames')
 out.mkdir(exist_ok=True)
 white, gold, muted = (242,244,249), (255,219,159), (152,167,186)
 
 @lru_cache(None)
 def face(size, sans):
-    font = ImageFont.truetype('../fonts/' + ('AlbertSans' if sans else 'JetBrainsMono') + '.ttf', size)
-    font.set_variation_by_axes([620 if sans else 490])
+    font = ImageFont.truetype('../fonts/' + ('Inter' if sans else 'JetBrainsMono') + '.ttf', size)
+    font.set_variation_by_axes([24, 500] if sans else [490])
     return font
 
 def frame(i):
@@ -24,7 +24,7 @@ def frame(i):
     lights = scene.resize((350,215)).point(lambda c:max(0,c-48))
     for blur, gain in [(3,.39),(16,.56)]:
         scene = ImageChops.add(scene, lights.filter(ImageFilter.GaussianBlur(blur)).point(lambda c:c*gain).resize(scene.size))
-    im = Image.new('RGB',(1920,1080),(8,9,13))
+    im = Image.new('RGB',(1920,1080),(1,1,2))
     im.paste(scene,(520,100))
     overlay = Image.new('RGBA',im.size)
     d = ImageDraw.Draw(overlay)
@@ -34,9 +34,8 @@ def frame(i):
     def fade(start):
         return min(1,max(0,(t-start)*3))
     text(90,65,'/C',44,gold)
-    text(302,65,'Cypher Research',37,white,True)
-    text(1685,65,'XOR  /  FOUR BITS',27,muted)
-    d.line((66,119,1854,119),fill=(59,63,74),width=2)
+    text(277,65,'XOR  /  FOUR BITS',26,white)
+    text(1736,65,'CYPHER RESEARCH',26,white,True)
     text(153,177,'MESSAGE',27,muted)
     text(302,177,'XOR',27,muted)
     text(432,177,'KEY',27,gold)
@@ -54,13 +53,12 @@ def frame(i):
             text(432,yy,f'{m^13:04b}',36,gold,a=a)
             d.ellipse((520,yy-5,530,yy+5),fill=(*gold,int(255*a)))
     for j,s in enumerate(['Same bits give 0.','Different bits give 1.']):
-        text(287,486+j*54,s,36,white,True,1-fade(4.5))
+        text(287,486+j*54,s,32,white,True,1-fade(4.5))
     text(x+520,y+296,'1101',72,gold,a=fade(3.2))
     text(x+520,y+364,'CIPHERTEXT',25,muted,a=fade(3.2))
-    d.line((66,957,1854,957),fill=(59,63,74),width=2)
     for start,end,s in [(-1,4.6,'1011 XOR 0110 gives 1101.'),(4.7,10,'Change the message. Choose the key that flips just the right bits.'),(10.1,15,'All sixteen pairs produce the same ciphertext.'),(15.1,21,'With a fresh, secret, uniformly random key, 1101 reveals nothing about the message.')]:
         if start<=t<=end:
-            text(960,1014,s,39,white,True,min(fade(start),min(1,(end-t)*3)))
+            text(960,1014,s,30,white,True,min(fade(start),min(1,(end-t)*3)))
     im.paste(overlay,mask=overlay.getchannel('A'))
     im.save(out/f'{i:03}.png',compress_level=1)
 
@@ -69,4 +67,4 @@ if __name__ == '__main__':
     with ProcessPoolExecutor(4) as pool:
         list(pool.map(frame, map(int,sys.argv[1:]) if sys.argv[1:] else range(480)))
     if len(sys.argv)==1:
-        sp.run(['ffmpeg','-loglevel','error','-y','-framerate','24','-i',out/'%03d.png','-frames:v','480','-vf','scale=out_color_matrix=bt709','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:v','libx264','-preset','fast','-crf','15','-pix_fmt','yuv420p','-movflags','+faststart','xor.mp4'],check=True)
+        sp.run(['ffmpeg','-loglevel','error','-y','-framerate','24','-i',out/'%03d.png','-frames:v','480','-vf','scale=out_color_matrix=bt709','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:v','libx264','-preset','fast','-crf','15','-pix_fmt','yuv420p','-movflags','+faststart','xor-restyled.mp4'],check=True)
