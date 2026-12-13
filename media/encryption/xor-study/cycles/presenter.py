@@ -12,6 +12,7 @@ from render import composite, face, gold, mark, white
 
 BLACK = (1, 1, 2)
 CENTER = 670
+BORDER = (54, 54, 58)  # Lift the dark UI border for one-pixel video contrast.
 FFMPEG = ['ffmpeg', '-nostdin', '-loglevel', 'error', '-xerror']
 
 
@@ -42,9 +43,6 @@ def explainer(source, frame):
 
 
 def compose(plates, presenter, output, tmp):
-    mask = Image.new('L', (1080, 1920))
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, 1079, 1919), radius=52, fill=255)
-    mask = mask.resize((540, 960), Image.Resampling.LANCZOS)
     filters = ('tpad=stop_mode=clone:stop_duration=5,fps=24,'
                'scale=540:960:force_original_aspect_ratio=increase,crop=540:960,setsar=1')
     subprocess.run(FFMPEG + ['-i', presenter, '-vf', filters, '-frames:v', '120',
@@ -53,7 +51,10 @@ def compose(plates, presenter, output, tmp):
         with Image.open(plates/f'{228+n:04}.png') as source:
             canvas = explainer(source, 228+n)
         with Image.open(tmp/f'portrait{n+1:03}.png') as portrait:
-            canvas.paste(portrait.convert('RGB'), (1340, 60), mask)
+            canvas.paste(portrait.convert('RGB'), (1340, 60))
+        draw = ImageDraw.Draw(canvas)
+        draw.rectangle((24, 24, 1316, 1055), outline=BORDER)
+        draw.rectangle((1339, 59, 1880, 1020), outline=BORDER)
         canvas.save(tmp/f'split{n:03}.png', compress_level=1)
     subprocess.run(FFMPEG + ['-n', '-framerate', '24', '-i', tmp/'split%03d.png', '-an',
                               '-vf', 'scale=out_color_matrix=bt709', '-c:v', 'libx264',
