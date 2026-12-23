@@ -1,8 +1,5 @@
 .pageTransition {
-  /* Opacity only: any transform, even mid-animation, makes this wrapper the
-     containing block for `position: fixed` descendants. The homepage
-     workspace is fixed inside a zero-height wrapper, so a transform would
-     collapse its panels until the animation ends. */
+  /* A transform would change the containing block of fixed descendants. */
   animation: pageFadeIn 260ms ease-out backwards;
 }
 
@@ -19,4 +16,10 @@
   .pageTransition {
     animation-duration: 1ms;
   }
+}
+
+/* Next remounts this template for each slug. Keep the research panels
+   opaque when switching posts, including between home and a deep link. */
+.pageTransition:has([data-research-sidebar]) {
+  animation: none;
 }

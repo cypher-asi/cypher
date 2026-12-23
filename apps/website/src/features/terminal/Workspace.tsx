@@ -29,7 +29,7 @@ export async function Workspace({
 
   return (
     <Frame className={styles.workspace}>
-      <div className={styles.left}>
+      <div className={styles.left} data-research-sidebar="">
         <Panel
           title="Research"
           className={styles.writing}
